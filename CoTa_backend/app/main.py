@@ -4,9 +4,11 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.api.routes.auth import router as auth_router
 from app.db.session import get_db
 
 app = FastAPI(title="CoTa API")
+app.include_router(auth_router)
 
 
 @app.get("/health/db")

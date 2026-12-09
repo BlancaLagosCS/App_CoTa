@@ -1,4 +1,5 @@
 """All models, imported here so Alembic (and the app) can find every table in Base.metadata."""
+from app.models.auth import RefreshToken
 from app.models.grounding import GroundingExercise, GroundingSession
 from app.models.mood import Emotion, Mood, MoodEntry
 from app.models.pet import Pet, PetDialogue
@@ -18,6 +19,7 @@ __all__ = [
     "Pet",
     "PetDialogue",
     "PointTransaction",
+    "RefreshToken",
     "Reward",
     "StreakDay",
     "StreakReward",

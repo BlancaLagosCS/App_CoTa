@@ -18,6 +18,12 @@ class Settings(BaseSettings):
     db_user: str = "root"
     db_password: str = ""
 
+    # JWT and session settings (read from JWT_SECRET_KEY, etc. in .env).
+    jwt_secret_key: str
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
+    refresh_token_expire_days: int = 30
+
     @property
     def database_url(self) -> URL:
         """Connection URL for SQLAlchemy, using the PyMySQL driver."""
