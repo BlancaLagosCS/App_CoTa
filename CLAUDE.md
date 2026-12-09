@@ -40,7 +40,21 @@ uvicorn app.main:app --reload       # start the API at http://127.0.0.1:8000
 
 - Settings come from `CoTa_backend/.env` (copy `.env.example`; `.env` is git-ignored).
 - `GET /health/db` checks the database connection. Interactive API docs: `http://127.0.0.1:8000/docs`.
-- Structure: `app/main.py` (routes), `app/core/config.py` (settings), `app/db/session.py` (engine + `get_db()`).
+- Structure: `app/main.py` (routes), `app/core/config.py` (settings), `app/db/session.py` (engine + `get_db()`), `app/db/base.py` (`Base` + constraint naming convention), `app/models/` (one file per area; every model must be imported in `app/models/__init__.py`).
+
+### Migrations (Alembic)
+
+The database schema is managed **only through Alembic migrations** (never create or change tables by hand in phpMyAdmin). From `CoTa_backend/` with the venv active:
+
+```powershell
+alembic revision --autogenerate -m "add x to y"   # after changing models: generates a migration (REVIEW it before applying)
+alembic upgrade head                              # apply pending migrations   (php artisan migrate)
+alembic downgrade -1                              # undo the last migration    (php artisan migrate:rollback)
+alembic current                                   # show the applied version
+alembic check                                     # confirm models and database match
+```
+
+Migration files live in `alembic/versions/` and are named by date. The database URL comes from `.env` (see `alembic/env.py`), not from `alembic.ini`.
 - Stack: SQLAlchemy 2 (ORM), PyMySQL (driver), Alembic (migrations), pydantic-settings.
 - Local database: `cota_app`, user `root`, no password, served by **MariaDB 11.6** (`C:\Program Files\MariaDB 11.6`), a Windows service on port 3306 that starts automatically.
 - XAMPP is used only for **Apache + phpMyAdmin**. Do **not** start XAMPP's MySQL module: it would fight MariaDB for port 3306.
