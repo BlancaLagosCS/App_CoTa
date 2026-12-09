@@ -59,6 +59,21 @@ Migration files live in `alembic/versions/` and are named by date. The database 
 - Local database: `cota_app`, user `root`, no password, served by **MariaDB 11.6** (`C:\Program Files\MariaDB 11.6`), a Windows service on port 3306 that starts automatically.
 - XAMPP is used only for **Apache + phpMyAdmin**. Do **not** start XAMPP's MySQL module: it would fight MariaDB for port 3306.
 
+## Frontend (CoTa_app)
+
+Expo SDK 58 + Expo Router (routes in `src/app/`). Read `CoTa_app/AGENTS.md` before touching Expo APIs (check the versioned docs; install packages with `npx expo install`).
+
+- `src/app/_layout.tsx`: root Stack, font loading (Fredoka + Nunito), `AppStateProvider`, global `<Toast />`.
+- `src/app/index.tsx`: placeholder home with a "Hacer check-in" button.
+- `src/app/mood-check-in.tsx`: mood check-in flow (faces → words → thank-you). Full-screen page sliding up (not a native modal, so the toast stays visible); leaving is blocked with `usePreventRemove` until finished.
+- `src/features/mood/`: check-in pieces (`faces-step`, `words-step`, `reflection-sheet`, `done-step`, `mood-summary`), sample `data.ts`, `time-blocks.ts`.
+- `src/components/`: shared UI (`app-text`, `buttons`, `icons`, `pet-cup`, `mood-face`, `pet-with-bubble`, `app-header`, `toast`, `background-beans`).
+- `src/constants/theme.ts`: colors (light / dark), illustration colors, fonts, spacing. `useTheme()` returns the current colors.
+- `src/state/app-state.tsx`: TEMPORARY in-memory points, custom words and toast (until the backend is connected).
+- Pet and faces are SVG placeholders drawn in code (`react-native-svg`); the owner's final art replaces them later.
+- Approved design mockup: https://claude.ai/artifact/6ot2x8KRM8NTpBCLSWbKSK
+- Check before finishing: `npx tsc --noEmit` (route types refresh when `npx expo start` runs).
+
 ## Visual style
 
 Simple 2D drawn style, pastel colors, subtle coffee-shop (cafetería) feel.
@@ -107,8 +122,12 @@ Tasks and grounding exercises are multiplied by the user's **latest mood** at co
 
 - Shown when the app opens **and** when it returns from the background, if at least **1 hour** has passed since the last answer.
 - Step 1: pick one of **5 faces**. Required: the screen cannot be dismissed without a face.
-- Step 2: emotion words related to that face, plus **skip** and a **"+"** to add a custom word. Custom words are saved for that user and offered again.
-- Optional short note.
+- No label under each face: only a tiny "Mal" (left) and "Bien" (right) under the row.
+- Step 2: emotion words related to that face, plus **skip** ("Saltar") and a **"+ Otra"** to add a custom word. Custom words are saved for that user and offered again. Words use "/a" (angustiado/a) when the gender is unknown, the matching form when known.
+- "¿Reflexionar?" with a feather button opens a sheet with "¿Quieres contar algo más?" (the optional note).
+- Low moods (scores 1-2): "¿Un ejercicio de autorregulación?" with a balance-icon button, below "¿Reflexionar?".
+- Icon-only buttons always have a hidden accessibility label.
+- Step 3 (thank-you, +1 gotita): lasts 5 seconds, a double tap anywhere skips it. The reward message ("Ganaste tu gotita de la mañana. La próxima se puede ganar desde las 13:00.") is a 3-second toast at the bottom.
 - Users can see their **mood history**.
 
 ## Grounding exercises
